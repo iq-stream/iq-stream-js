@@ -5,7 +5,7 @@ import { refuseBrowser } from './guard.js';
 import { base64url, claims, importSecret, sign, verify } from './token.js';
 import type { Answer, Transport } from './transport.js';
 import type { IQClientOptions, Publisher, PublishResult } from './types.js';
-import { POST_TIMEOUT_MS, StreamPublisher, closeStreamWithin, refusal, toResult } from './writer.js';
+import { POST_TIMEOUT_MS, StreamPublisher, backoff, closeStreamWithin, isUnavailable, now, refusal, toResult } from './writer.js';
 import type { Settings, Wire } from './writer.js';
 
 /** What differs between the two builds. */
@@ -18,6 +18,11 @@ export interface Platform {
 /** The server checks a `pub` token once, when the request starts. */
 const PUB_TOKEN_TTL = 300;
 const EMPTY = new Uint8Array(0);
+/**
+ * How long `reserve()` retries a server that cannot take it now. An app often reserves inside the request
+ * a user waits on, so this covers a Redis blip, a server starting or one slow registry call, and no more.
+ */
+const RESERVE_RETRY_MS = 3_000;
 
 const env = (name: string): string | undefined =>
   (typeof process !== 'undefined' && process.env ? process.env[name] : undefined) || undefined;
@@ -145,12 +150,23 @@ export class IQClientCore {
 
   /**
    * Takes a stream out of `pending` with one empty POST, for a run that waits in a queue: from then on
-   * the stream waits the idle timeout for its publisher, not the pending timeout.
+   * the stream waits the idle timeout for its publisher, not the pending timeout. A `503` or a lost
+   * connection is retried for up to 3 seconds (never past `retryBudget`); then it throws.
    */
   async reserve(streamId: string): Promise<PublishResult> {
-    const answer = await this.#wire.post(checkStreamId(streamId), EMPTY, POST_TIMEOUT_MS);
-    // publisher_active: the run has already started, which is as good as reserved.
-    return this.#accept(streamId, answer, 'publisher_active');
+    checkStreamId(streamId);
+    // A retry is safe: it finds the stream an earlier attempt created. The last pause is cut short so that
+    // the last attempt starts as the window ends, and the whole never takes longer than one request may.
+    const started = now();
+    const retryUntil = started + Math.min(RESERVE_RETRY_MS, this.#settings.retryBudgetMs);
+    for (let tries = 0; ; tries++) {
+      const answer = await this.#wire.post(streamId, EMPTY, Math.max(1, started + POST_TIMEOUT_MS - now()));
+      if (!isUnavailable(answer) || now() >= retryUntil) {
+        // publisher_active: the run has already started, which is as good as reserved.
+        return this.#accept(streamId, answer, 'publisher_active');
+      }
+      await new Promise((resolve) => setTimeout(resolve, Math.min(backoff(tries), retryUntil - now())));
+    }
   }
 
   /**

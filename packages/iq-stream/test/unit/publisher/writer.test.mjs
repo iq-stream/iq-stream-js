@@ -835,6 +835,61 @@ test('reserve() sends one empty POST; closeStream() sends a close line and ignor
   await assert.rejects(client.reserve(STREAM), (error) => error.code === 'stream_closed');
 });
 
+test('reserve() retries a 503 and a lost connection, each time as a request that may create the stream', async () => {
+  const { transport, client } = setup();
+  const script = [{ status: 503, body: { error: 'unavailable' } }, { status: 0, body: {} }, open(0)];
+  transport.onPost = () => script.shift();
+  assert.deepEqual(await client.reserve(STREAM), { status: 200, lastEventId: 0, closed: false });
+  assert.deepEqual(transport.posts, ['', '', '']);
+  assert.deepEqual(transport.continued, [undefined, undefined, undefined]);
+
+  // An earlier attempt may have created the stream, and the run may have started since: reserved all the same.
+  const started = [{ status: 503, body: { error: 'unavailable' } }, { status: 409, body: { error: 'publisher_active' } }];
+  transport.onPost = () => started.shift();
+  assert.deepEqual(await client.reserve(STREAM), { status: 409, closed: false, error: 'publisher_active' });
+});
+
+test('reserve() that meets nothing but 503s fails after about 3 seconds, not after retryBudget: a user may be waiting on it', async () => {
+  const { transport, client } = setup();
+  transport.onPost = () => ({ status: 503, body: { error: 'unavailable' } });
+  const started = Date.now();
+  await assert.rejects(client.reserve(STREAM), (error) => error instanceof IQError && error.status === 503 && error.code === 'unavailable');
+  const took = Date.now() - started;
+  assert.ok(took >= 2_900 && took < 3_600, `gave up after ${took} ms`);
+  assert.ok(transport.posts.length >= 5, `${transport.posts.length} requests`);
+
+  for (const [answer, attempts] of [[{ status: 429, body: { error: 'app_limit' } }, 1], [{ status: 409, body: { error: 'stream_closed' } }, 1]]) {
+    const refused = setup();
+    refused.transport.onPost = () => answer;
+    await assert.rejects(refused.client.reserve(STREAM), (error) => error.status === answer.status);
+    assert.equal(refused.transport.posts.length, attempts, `${answer.status} is not retried`);
+  }
+  const off = setup({ retryBudget: 0 });
+  off.transport.onPost = () => ({ status: 503, body: { error: 'unavailable' } });
+  await assert.rejects(off.client.reserve(STREAM), (error) => error.status === 503);
+  assert.equal(off.transport.posts.length, 1, 'retryBudget: 0 turns its retries off too');
+});
+
+test('a continuation whose server crashed: 503s, then stream_unknown once the cluster removes it; every request names the frames, and the loss is reported', async () => {
+  const { transport, publisher, errors } = setup();
+  const pub = publisher();
+  pub.send('a');
+  const first = await transport.request(0);
+  await until(() => first.data.length === 1);
+  first.respond(408, { lastEventId: 1, closed: false, error: 'read_timeout' });
+  pub.send('b');
+  const second = await transport.request(1);
+  transport.onPost = (body, n) => (n < 2 ? { status: 503, body: { error: 'unavailable' } } : { status: 409, body: { error: 'stream_unknown' } });
+  second.respond(503, { error: 'unavailable' });
+  assert.deepEqual(await pub.close(), { status: 409, closed: false, error: 'stream_unknown' });
+  assert.equal(second.continues, 1);
+  assert.deepEqual(transport.posts, ['', '', ''], 'probes only, and no close line');
+  assert.deepEqual(transport.continued, [1, 1, 1], 'no request that could open the stream again from frame 1');
+  assert.equal(transport.requests.length, 2);
+  assert.equal(errors.length, 1);
+  assert.equal(errors[0].code, 'stream_unknown');
+});
+
 test('closeStream() waits for a publisher that is still attached, within retryBudget', async () => {
   const { transport, client } = setup({ retryBudget: 1 });
   transport.onPost = (body, n) => (n < 2 ? { status: 409, body: { error: 'publisher_active' } } : closedFail(4));

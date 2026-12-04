@@ -35,14 +35,19 @@ const HEALTHY_MS = 1_000;
 
 const EMPTY = new Uint8Array(0);
 const NEWLINE = Uint8Array.of(10);
-const now = (): number => performance.now();
-const backoff = (tries: number): number => Math.min(100 * 2 ** tries, 2_000);
+export const now = (): number => performance.now();
+export const backoff = (tries: number): number => Math.min(100 * 2 ** tries, 2_000);
 
 const isClosed = (body: Answer['body']): boolean => body.closed === true || body.error === 'stream_closed';
 
+/**
+ * No answer, or one that says the server cannot take the request now: a Redis that is down, a server
+ * still starting, or one that cannot reach the server running the stream. Asked again on a new connection.
+ */
+export const isUnavailable = ({ status }: Answer): boolean => status === 0 || status === 502 || status === 503 || status === 504;
+
 /** No answer, or one that says "not now": the stream may still be there, so ask again. */
-const isRetryable = ({ status, body }: Answer): boolean =>
-  status === 0 || status === 502 || status === 503 || status === 504 || (status === 409 && body.error === 'publisher_active');
+const isRetryable = (answer: Answer): boolean => isUnavailable(answer) || (answer.status === 409 && answer.body.error === 'publisher_active');
 
 /** A 200 or 408 that does not say how many frames the stream holds cannot be acted on: treat it as no answer. */
 const usable = (answer: Answer): Answer =>

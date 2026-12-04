@@ -9,9 +9,13 @@ const NEWLINE = Uint8Array.of(10);
  * write is raced against the response, and nothing is written once it has settled.
  */
 export function fetchTransport(url: string, fetcher: typeof fetch = (input, init) => fetch(input, init)): Transport {
+  // Inside a promise, so that a fetch that throws at once is a lost request like any other. A publish never
+  // follows a redirect, as in the Node build: the server redirects browsers only, so a 3xx is a refusal,
+  // and following it would send the body and the token wherever `Location` points.
   const send = (streamId: string, token: string, continues: number | undefined, init: RequestInit): Promise<Response> =>
-    // Inside a promise, so that a fetch that throws at once is a lost request like any other.
-    Promise.resolve().then(() => fetcher(`${url}/${streamId}`, { method: 'POST', headers: publishHeaders(token, continues), ...init }));
+    Promise.resolve().then(() =>
+      fetcher(`${url}/${streamId}`, { method: 'POST', headers: publishHeaders(token, continues), redirect: 'manual', ...init }),
+    );
   const answerOf = (response: Promise<Response>): Promise<Answer> =>
     response.then(async (res) => ({ status: res.status, body: parseBody(await res.text()) })).catch(() => NO_ANSWER);
 

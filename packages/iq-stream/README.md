@@ -61,7 +61,7 @@ What the publisher does for you:
 | `newStreamId()` | 128 random bits as base64url. Never reuse an id for a second answer. |
 | `token(scope, streamId, ttl?)`, `subscribeUrl(streamId, ttl?)` | The parts of a ticket. `tokenSync()` exists in the Node build. |
 | `verify(scope, token, streamId)` | Whether a token is one this backend minted for that stream. For a page that subscribes first and then asks for the run to start, with its stream id. |
-| `reserve(streamId)` | One empty request that takes the stream out of `pending`. A subscriber waits 30 seconds for a publisher; when the run is a queued job that may wait longer, call this where the ticket is handed out. |
+| `reserve(streamId)` | One empty request that takes the stream out of `pending`. A subscriber waits 30 seconds for a publisher; when the run is a queued job that may wait longer, call this where the ticket is handed out. A `503` or a lost connection is retried for up to 3 seconds, since a user is often waiting on it; then it throws. |
 | `closeStream(streamId, outcome?)` | Closes a stream from a process that never had its publisher, such as a job's failure handler. |
 
 ### `Publisher`
