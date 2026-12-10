@@ -34,14 +34,15 @@ test('a failed run reaches the client as a failure, after the frames that were s
   const ticket = await client.ticket();
   const publisher = client.publisher(ticket.streamId);
   publisher.send('{"type":"text-delta","delta":"partial"}');
-  const stream = frames(ticket.url, { parse: JSON.parse, EventSource });
-  const received = [];
-  const reading = (async () => { for await (const chunk of stream) received.push(chunk.delta); })();
-  const failed = assert.rejects(reading, (error) => error instanceof IQStreamError && error.kind === 'fail' && error.reason === 'publisher');
+  const reader = frames(ticket.url, { parse: JSON.parse, EventSource }).getReader();
+  // The subscriber has to be connected before the close. With minOpen 0 the close is not held back, and a
+  // subscriber that comes after it finds a closed stream whose frames it never had: `iq:gone`, not `iq:fail`.
+  assert.equal((await reader.read()).value.delta, 'partial');
+  publisher.send('{"type":"text-delta","delta":" and more"}');
   await publisher.close('fail');
 
-  await failed;
-  assert.deepEqual(received, ['partial']);
+  assert.equal((await reader.read()).value.delta, ' and more');
+  await assert.rejects(reader.read(), (error) => error instanceof IQStreamError && error.kind === 'fail' && error.reason === 'publisher');
 });
 
 test('a ticket is for one stream: its token opens no other', async () => {
