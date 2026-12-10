@@ -68,7 +68,7 @@
   "devDependencies": {
     "@ai-sdk/langchain": "3.0.191",
     "@ai-sdk/react": "4.0.196",
-    "@langchain/core": "1.4.1",
+    "@langchain/core": "1.5.2",
     "@langchain/langgraph": "1.7.7",
     "@neuron-core/iq-stream": "^0.1.0",
     "@types/node": "26.6.11",
