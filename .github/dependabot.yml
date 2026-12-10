@@ -10,6 +10,19 @@ updates:
       interval: monthly
     cooldown:
       default-days: 5
+    # Packages released together, some of which require exact versions of each other, come in one
+    # pull request, so the lockfile never ends up holding two versions of one of them.
+    groups:
+      ai-sdk:
+        patterns:
+          - "ai"
+          - "@ai-sdk/*"
+      ag-ui:
+        patterns:
+          - "@ag-ui/*"
+      mastra:
+        patterns:
+          - "@mastra/*"
 
   # The actions used by the CI workflow, each pinned to a commit.
   - package-ecosystem: github-actions
