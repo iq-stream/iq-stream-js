@@ -50,7 +50,7 @@
   "devDependencies": {
     "@ag-ui/client": "1.0.5",
     "@ag-ui/core": "1.0.5",
-    "@ag-ui/mastra": "2.0.2",
+    "@ag-ui/mastra": "2.1.0",
     "@ai-sdk/react": "4.0.196",
     "@hono/node-server": "1.19.19",
     "@mastra/ai-sdk": "1.12.2",
