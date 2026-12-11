@@ -5,7 +5,7 @@
  */
 const refuse = (): never => {
   throw new Error(
-    '@neuron-core/iq-stream: the publisher is given your app secret and does not run in a browser. Import "@neuron-core/iq-stream/client" in the page.',
+    '@iq-stream/iq-stream: the publisher is given your app secret and does not run in a browser. Import "@iq-stream/iq-stream/client" in the page.',
   );
 };
 

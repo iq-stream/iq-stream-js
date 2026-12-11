@@ -10,9 +10,9 @@ This repository holds the core package, which covers both sides of that flow, an
 
 | Package | Description | Documentation |
 | --- | --- | --- |
-| `@neuron-core/iq-stream` | The core: a publisher for backends, a client for browsers, and bridges to the Vercel AI SDK (`useChat`) and AG-UI | [packages/iq-stream](packages/iq-stream/README.md) |
-| `@neuron-core/iq-stream-langchain` | Publishes a LangChain JS or LangGraph.js run, as AI SDK UI message chunks or as LangGraph protocol events | [packages/iq-stream-langchain](packages/iq-stream-langchain/README.md) |
-| `@neuron-core/iq-stream-mastra` | Publishes a Mastra agent's answer, from a ready-made chat route on Mastra's server or from your own route handlers, as AI SDK or AG-UI events | [packages/iq-stream-mastra](packages/iq-stream-mastra/README.md) |
+| `@iq-stream/iq-stream` | The core: a publisher for backends, a client for browsers, and bridges to the Vercel AI SDK (`useChat`) and AG-UI | [packages/iq-stream](packages/iq-stream/README.md) |
+| `@iq-stream/iq-stream-langchain` | Publishes a LangChain JS or LangGraph.js run, as AI SDK UI message chunks or as LangGraph protocol events | [packages/iq-stream-langchain](packages/iq-stream-langchain/README.md) |
+| `@iq-stream/iq-stream-mastra` | Publishes a Mastra agent's answer, from a ready-made chat route on Mastra's server or from your own route handlers, as AI SDK or AG-UI events | [packages/iq-stream-mastra](packages/iq-stream-mastra/README.md) |
 
 Each package has its own README in its directory with installation steps, usage examples and the full API reference.
 
@@ -20,13 +20,13 @@ Each package has its own README in its directory with installation steps, usage 
 
 **On the backend**, pick by how your agent is built:
 
-- With **LangChain JS or LangGraph.js**: `@neuron-core/iq-stream-langchain`.
-- With **Mastra**: `@neuron-core/iq-stream-mastra`.
-- With **any other framework, or your own code**: the publisher of `@neuron-core/iq-stream`, used directly.
+- With **LangChain JS or LangGraph.js**: `@iq-stream/iq-stream-langchain`.
+- With **Mastra**: `@iq-stream/iq-stream-mastra`.
+- With **any other framework, or your own code**: the publisher of `@iq-stream/iq-stream`, used directly.
 
-The adapters are thin layers over the core's publisher. They list `@neuron-core/iq-stream` as a peer dependency, so install it next to them.
+The adapters are thin layers over the core's publisher. They list `@iq-stream/iq-stream` as a peer dependency, so install it next to them.
 
-**In the browser**, always use `@neuron-core/iq-stream`. Its client reads any stream, and its bridges plug the stream into `useChat` of the Vercel AI SDK or into AG-UI front ends such as CopilotKit. The adapters ship no browser code.
+**In the browser**, always use `@iq-stream/iq-stream`. Its client reads any stream, and its bridges plug the stream into `useChat` of the Vercel AI SDK or into AG-UI front ends such as CopilotKit. The adapters ship no browser code.
 
 ## Requirements
 

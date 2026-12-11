@@ -1,2 +1,2 @@
-import { subscribe, frames, BUILD } from '@neuron-core/iq-stream/client';
+import { subscribe, frames, BUILD } from '@iq-stream/iq-stream/client';
 globalThis.__iq = { BUILD, subscribe, frames };

@@ -85,7 +85,7 @@ const hasImage = (image) => docker(['image', 'inspect', image]).then(() => true,
 /** The image for a server of the test's own: the one named, else the released one, else a local build of the server's repository. */
 export async function serverImage() {
   if (process.env.IQ_STREAM_TEST_IMAGE) return process.env.IQ_STREAM_TEST_IMAGE;
-  const released = 'ghcr.io/neuron-core/iq-stream:1';
+  const released = 'ghcr.io/iq-stream/iq-stream:1';
   return !(await hasImage(released)) && (await hasImage('iq-stream:local')) ? 'iq-stream:local' : released;
 }
 

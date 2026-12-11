@@ -1,7 +1,7 @@
 // The generic loop: one frame per chunk, the close line at the end of the source, and nothing that rejects.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { RecordingPublisher } from '@neuron-core/iq-stream/testing';
+import { RecordingPublisher } from '@iq-stream/iq-stream/testing';
 import { publishStream } from '../../dist/index.js';
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));

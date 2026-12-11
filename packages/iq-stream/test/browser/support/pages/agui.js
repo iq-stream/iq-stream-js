@@ -1,5 +1,5 @@
 // A plain @ag-ui/client page: StreamAgent, imported from the package by name, run with runAgent().
-import { StreamAgent } from '@neuron-core/iq-stream/ag-ui';
+import { StreamAgent } from '@iq-stream/iq-stream/ag-ui';
 
 window.runAgent = async (scenario) => {
   const agent = new StreamAgent({

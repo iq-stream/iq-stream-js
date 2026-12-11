@@ -2,7 +2,7 @@
 // Starts and stops the two IQ-Stream servers the integration and browser tests run against, in Docker:
 // one with default settings on port 8080, one with short timeouts and small limits on port 8081.
 //
-//   node test/servers.mjs start     (image: IQ_STREAM_TEST_IMAGE, default ghcr.io/neuron-core/iq-stream:1)
+//   node test/servers.mjs start     (image: IQ_STREAM_TEST_IMAGE, default ghcr.io/iq-stream/iq-stream:1)
 //   node test/servers.mjs stop
 //
 // Tests look for servers on those two addresses, or on IQ_STREAM_TEST_URL and IQ_STREAM_TEST_SHORT_URL.

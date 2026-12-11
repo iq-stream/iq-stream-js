@@ -2,7 +2,7 @@
 
 This repository is an npm workspace. Each package lives in `packages/<name>`, and the scripts in the root `package.json` run the same script in every package that has it.
 
-`packages/iq-stream` is the core. The adapters, `packages/iq-stream-langchain` and `packages/iq-stream-mastra`, are thin layers over its publisher: each has `@neuron-core/iq-stream` as a peer dependency and brings its framework as a peer dependency too.
+`packages/iq-stream` is the core. The adapters, `packages/iq-stream-langchain` and `packages/iq-stream-mastra`, are thin layers over its publisher: each has `@iq-stream/iq-stream` as a peer dependency and brings its framework as a peer dependency too.
 
 ## Development
 
@@ -20,7 +20,7 @@ The commands run in every package of the workspace. `npm run build` builds the c
 The integration and browser tests run against two real IQ-Stream servers, one with default settings on port 8080 and one with short timeouts and small limits on port 8081:
 
 ```sh
-npm run servers:start     # in Docker, from IQ_STREAM_TEST_IMAGE (default ghcr.io/neuron-core/iq-stream:1)
+npm run servers:start     # in Docker, from IQ_STREAM_TEST_IMAGE (default ghcr.io/iq-stream/iq-stream:1)
 npm run test:integration  # publisher and client against the servers
 npm run test:browser      # the client in Chromium (npx playwright install chromium, once)
 npm run servers:stop
@@ -59,7 +59,7 @@ Three rules keep the two sides of the package apart, and `test/unit/boundaries.t
 
 ## Releasing
 
-Each package is released by itself. For `@neuron-core/iq-stream`, `prepublishOnly` builds and runs the unit and packaging tests, so a package whose export map would send a browser to the publisher cannot be published. An adapter's `prepublishOnly` builds the core first, since it compiles against the core's built output, then builds itself and runs its own unit tests. When an adapter needs a newer core, release the core first and raise the adapter's peer range.
+Each package is released by itself. For `@iq-stream/iq-stream`, `prepublishOnly` builds and runs the unit and packaging tests, so a package whose export map would send a browser to the publisher cannot be published. An adapter's `prepublishOnly` builds the core first, since it compiles against the core's built output, then builds itself and runs its own unit tests. When an adapter needs a newer core, release the core first and raise the adapter's peer range.
 
 Releases go out from GitHub Actions (`.github/workflows/release.yml`) when a tag `<package>@<version>` is pushed:
 
@@ -73,4 +73,4 @@ git push origin main iq-stream@0.1.1
 The workflow checks the tag against the package's `package.json`, runs the whole of CI, and publishes with provenance. A version with a hyphen (`0.2.0-beta.1`) goes out under the `next` dist-tag. The workflow authenticates by npm's trusted publishing, which can be configured only for a package that already exists. So, once per package:
 
 1. Publish the first version by hand, without provenance, which only CI can generate: `npm publish -w packages/iq-stream --provenance=false`.
-2. On npmjs.com, in the package's settings under Trusted publishing, add GitHub Actions: organization `neuron-core`, repository `iq-stream-js`, workflow `release.yml`, environment `npm`.
+2. On npmjs.com, in the package's settings under Trusted publishing, add GitHub Actions: organization `iq-stream`, repository `iq-stream-js`, workflow `release.yml`, environment `npm`.

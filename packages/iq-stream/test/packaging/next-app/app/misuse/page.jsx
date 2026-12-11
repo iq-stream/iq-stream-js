@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { IQClient } from '@neuron-core/iq-stream'; // the mistake: the publisher in a client component
+import { IQClient } from '@iq-stream/iq-stream'; // the mistake: the publisher in a client component
 
 export default function Misuse() {
   const [text, setText] = useState('waiting');

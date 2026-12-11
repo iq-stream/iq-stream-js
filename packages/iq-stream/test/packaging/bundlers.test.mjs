@@ -27,7 +27,7 @@ for (const [bundler, build] of Object.entries(browserBundlers)) {
       assert.deepEqual(publisherTraces(text), []);
       assert.ok(text.includes(MARKS.stub), 'the stub is in the bundle');
       const result = execute(path.join(out(`${bundler}-root`), 'app.mjs'));
-      assert.match(result, /^use failed: .*@neuron-core\/iq-stream\/client/, 'the message names the right import');
+      assert.match(result, /^use failed: .*@iq-stream\/iq-stream\/client/, 'the message names the right import');
     });
 
     test('a root import the page never uses leaves the page working', async () => {
@@ -95,23 +95,23 @@ describe('Node resolving the installed package', () => {
   const node = (script, type = 'module') => execFileSync(process.execPath, [`--input-type=${type}`, '-e', script], { cwd: dir, encoding: 'utf8' }).trim();
 
   test('import and require of the root give the node:http build', () => {
-    assert.equal(node("console.log((await import('@neuron-core/iq-stream')).BUILD)"), MARKS.publisherNode);
-    assert.equal(node("console.log(require('@neuron-core/iq-stream').BUILD)", 'commonjs'), MARKS.publisherNode);
+    assert.equal(node("console.log((await import('@iq-stream/iq-stream')).BUILD)"), MARKS.publisherNode);
+    assert.equal(node("console.log(require('@iq-stream/iq-stream').BUILD)", 'commonjs'), MARKS.publisherNode);
   });
 
   test('the browser entry points load in Node too, for server-side rendering', () => {
-    assert.equal(node("console.log((await import('@neuron-core/iq-stream/client')).BUILD)"), MARKS.client);
-    assert.equal(node("console.log(typeof (await import('@neuron-core/iq-stream/ai-sdk')).chatTransport)"), 'function');
+    assert.equal(node("console.log((await import('@iq-stream/iq-stream/client')).BUILD)"), MARKS.client);
+    assert.equal(node("console.log(typeof (await import('@iq-stream/iq-stream/ai-sdk')).chatTransport)"), 'function');
   });
 
   test('files the map does not list cannot be imported', () => {
     for (const file of ['dist/publisher/fetch.js', 'dist/browser.js', 'dist/shared/protocol.js']) {
-      const code = node(`try { await import('@neuron-core/iq-stream/${file}'); console.log('resolved'); } catch (error) { console.log(error.code); }`);
+      const code = node(`try { await import('@iq-stream/iq-stream/${file}'); console.log('resolved'); } catch (error) { console.log(error.code); }`);
       assert.equal(code, 'ERR_PACKAGE_PATH_NOT_EXPORTED', file);
     }
   });
 
   test('the testing kit is for Node only', () => {
-    assert.equal(node("console.log(typeof (await import('@neuron-core/iq-stream/testing')).RecordingPublisher)"), 'function');
+    assert.equal(node("console.log(typeof (await import('@iq-stream/iq-stream/testing')).RecordingPublisher)"), 'function');
   });
 });

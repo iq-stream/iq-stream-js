@@ -1,4 +1,4 @@
-import { BUILD, IQClient } from '@neuron-core/iq-stream';
+import { BUILD, IQClient } from '@iq-stream/iq-stream';
 
 export const runtime = 'edge';
 

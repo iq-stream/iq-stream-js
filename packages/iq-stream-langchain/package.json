@@ -1,15 +1,15 @@
 {
-  "name": "@neuron-core/iq-stream-langchain",
+  "name": "@iq-stream/iq-stream-langchain",
   "version": "0.1.1",
   "description": "Publish a LangChain JS or LangGraph.js run to an IQ-Stream server, as AI SDK UI message chunks or as LangGraph protocol events",
   "type": "module",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/neuron-core/iq-stream-js.git",
+    "url": "git+https://github.com/iq-stream/iq-stream-js.git",
     "directory": "packages/iq-stream-langchain"
   },
-  "homepage": "https://github.com/neuron-core/iq-stream-js",
+  "homepage": "https://github.com/iq-stream/iq-stream-js",
   "sideEffects": false,
   "engines": {
     "node": ">=20.19"
@@ -44,7 +44,7 @@
     "@ai-sdk/langchain": ">=3",
     "@langchain/core": ">=1",
     "@langchain/langgraph": ">=1.7",
-    "@neuron-core/iq-stream": "^0.1.0",
+    "@iq-stream/iq-stream": "^0.1.0",
     "ai": ">=7"
   },
   "peerDependenciesMeta": {
@@ -70,7 +70,7 @@
     "@ai-sdk/react": "4.0.196",
     "@langchain/core": "1.5.2",
     "@langchain/langgraph": "1.7.7",
-    "@neuron-core/iq-stream": "^0.1.0",
+    "@iq-stream/iq-stream": "^0.1.0",
     "@types/node": "26.6.11",
     "ai": "7.1.1",
     "esbuild": "0.28.2",

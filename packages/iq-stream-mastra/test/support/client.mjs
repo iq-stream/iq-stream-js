@@ -1,6 +1,6 @@
 // A real IQClient, so that tickets are real, whose publishers record in memory: no server is contacted.
-import { IQClient } from '@neuron-core/iq-stream';
-import { RecordingPublisher } from '@neuron-core/iq-stream/testing';
+import { IQClient } from '@iq-stream/iq-stream';
+import { RecordingPublisher } from '@iq-stream/iq-stream/testing';
 
 export const APP_KEY = 'demo-app';
 export const APP_SECRET = 'test-app-secret-0123456789abcdef0123';

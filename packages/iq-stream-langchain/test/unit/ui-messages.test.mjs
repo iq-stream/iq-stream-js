@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { MemorySaver } from '@langchain/langgraph';
-import { RecordingPublisher } from '@neuron-core/iq-stream/testing';
+import { RecordingPublisher } from '@iq-stream/iq-stream/testing';
 import { createAgent, createMiddleware, humanInTheLoopMiddleware, tool } from 'langchain';
 import { z } from 'zod';
 import { UI_STREAM_OPTIONS, publishUIMessages } from '../../dist/ai-sdk/index.js';

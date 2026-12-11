@@ -4,7 +4,7 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { useChat } from '@ai-sdk/react';
 import { lastAssistantMessageIsCompleteWithApprovalResponses } from 'ai';
-import { chatTransport } from '@neuron-core/iq-stream/ai-sdk';
+import { chatTransport } from '@iq-stream/iq-stream/ai-sdk';
 
 const params = new URLSearchParams(location.search);
 const chatId = params.get('chat') ?? 'chat-1';

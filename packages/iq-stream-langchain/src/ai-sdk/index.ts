@@ -1,6 +1,6 @@
 /**
  * A LangChain or LangGraph stream as AI SDK UI message chunks, one JSON chunk per IQ frame: what
- * `useChat` reads through `chatTransport` of `@neuron-core/iq-stream/ai-sdk`.
+ * `useChat` reads through `chatTransport` of `@iq-stream/iq-stream/ai-sdk`.
  */
 import { toUIMessageStream } from '@ai-sdk/langchain';
 import type { UIMessageChunk } from 'ai';

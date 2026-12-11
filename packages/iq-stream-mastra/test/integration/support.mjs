@@ -1,8 +1,8 @@
 // What the integration tests share: the two real servers, real clients, and a TCP proxy that counts
 // the publisher's requests (the core gives each request a connection of its own).
 import net from 'node:net';
-import { IQClient } from '@neuron-core/iq-stream';
-import { subscribe, testServers } from '@neuron-core/iq-stream/testing';
+import { IQClient } from '@iq-stream/iq-stream';
+import { subscribe, testServers } from '@iq-stream/iq-stream/testing';
 
 export { sleep } from '../support/agent.mjs';
 

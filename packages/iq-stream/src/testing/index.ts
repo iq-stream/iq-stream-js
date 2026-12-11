@@ -165,7 +165,7 @@ export interface StartedServer {
 export async function startServer(
   options: { env?: Record<string, string>; port?: number; image?: string; appKey?: string; appSecret?: string } = {},
 ): Promise<StartedServer> {
-  const image = options.image ?? process.env.IQ_STREAM_TEST_IMAGE ?? 'ghcr.io/neuron-core/iq-stream:1';
+  const image = options.image ?? process.env.IQ_STREAM_TEST_IMAGE ?? 'ghcr.io/iq-stream/iq-stream:1';
   const port = options.port ?? (await freePort());
   const env = { APP_KEY: options.appKey ?? DEFAULT_APP_KEY, APP_SECRET: options.appSecret ?? DEFAULT_APP_SECRET, ...options.env };
   const variables = Object.entries(env).flatMap(([name, value]) => ['-e', `${name}=${value}`]);

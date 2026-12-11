@@ -8,8 +8,8 @@ import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { build } from 'esbuild';
 import { chromium } from 'playwright';
-import { IQClient } from '@neuron-core/iq-stream';
-import { testServers } from '@neuron-core/iq-stream/testing';
+import { IQClient } from '@iq-stream/iq-stream';
+import { testServers } from '@iq-stream/iq-stream/testing';
 import { ANSWER, buildAgent, failingTurns, happyTurns } from '../fakes/agent.mjs';
 import { chatBackend } from './support/chat-backend.mjs';
 

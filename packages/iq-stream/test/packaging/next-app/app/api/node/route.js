@@ -1,4 +1,4 @@
-import { BUILD, IQClient } from '@neuron-core/iq-stream';
+import { BUILD, IQClient } from '@iq-stream/iq-stream';
 
 export async function GET() {
   const client = new IQClient({ url: 'http://127.0.0.1:1', appKey: 'demo-app', appSecret: 'test-app-secret-0123456789abcdef0123' });

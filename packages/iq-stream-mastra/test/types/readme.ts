@@ -3,9 +3,9 @@
 import { MastraAgent } from '@ag-ui/mastra';
 import { Agent } from '@mastra/core/agent';
 import { Mastra } from '@mastra/core/mastra';
-import { IQClient } from '@neuron-core/iq-stream';
-import { classifyMastraChunk, iqChatRoute, pipeToIQ, publishAgUi, publishChat, publishToIQ } from '@neuron-core/iq-stream-mastra';
-import type { PublishedRun, RunPublishResult } from '@neuron-core/iq-stream-mastra';
+import { IQClient } from '@iq-stream/iq-stream';
+import { classifyMastraChunk, iqChatRoute, pipeToIQ, publishAgUi, publishChat, publishToIQ } from '@iq-stream/iq-stream-mastra';
+import type { PublishedRun, RunPublishResult } from '@iq-stream/iq-stream-mastra';
 
 declare const weatherAgent: Agent;
 declare const waitUntil: (promise: Promise<unknown>) => void;

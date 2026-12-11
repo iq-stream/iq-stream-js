@@ -1,19 +1,19 @@
-# @neuron-core/iq-stream-langchain
+# @iq-stream/iq-stream-langchain
 
-Publishes a [LangChain JS](https://github.com/langchain-ai/langchainjs) or [LangGraph.js](https://github.com/langchain-ai/langgraphjs) run to an [IQ-Stream server](https://github.com/neuron-core/iq-stream), so that browsers read the answer over Server-Sent Events and a reloaded page picks it up where it is. It is a thin layer over [`@neuron-core/iq-stream`](../iq-stream), which holds the connection to the server.
+Publishes a [LangChain JS](https://github.com/langchain-ai/langchainjs) or [LangGraph.js](https://github.com/langchain-ai/langgraphjs) run to an [IQ-Stream server](https://github.com/iq-stream/iq-stream), so that browsers read the answer over Server-Sent Events and a reloaded page picks it up where it is. It is a thin layer over [`@iq-stream/iq-stream`](../iq-stream), which holds the connection to the server.
 
 The adapter reads the stream your code already gets from `agent.stream()` or `graph.stream()`. It is not a callback handler and not middleware: nothing is patched, and a slow or broken publisher cannot delay or fail the run. Three entry points, one per wire format:
 
 | Import | Publishes | The browser reads it with |
 | --- | --- | --- |
-| `@neuron-core/iq-stream-langchain/ai-sdk` | AI SDK UI message chunks, converted by `toUIMessageStream` of `@ai-sdk/langchain` | `useChat` and `chatTransport` of `@neuron-core/iq-stream/ai-sdk` |
-| `@neuron-core/iq-stream-langchain/protocol` | LangGraph's protocol events, from `streamEvents(input, { version: 'v3' })` | an `AgentServerAdapter` of your own for `useStream` of `@langchain/react` |
-| `@neuron-core/iq-stream-langchain` | any async iterable or `ReadableStream`, encoded by you | `subscribe()` or `frames()` of `@neuron-core/iq-stream/client` |
+| `@iq-stream/iq-stream-langchain/ai-sdk` | AI SDK UI message chunks, converted by `toUIMessageStream` of `@ai-sdk/langchain` | `useChat` and `chatTransport` of `@iq-stream/iq-stream/ai-sdk` |
+| `@iq-stream/iq-stream-langchain/protocol` | LangGraph's protocol events, from `streamEvents(input, { version: 'v3' })` | an `AgentServerAdapter` of your own for `useStream` of `@langchain/react` |
+| `@iq-stream/iq-stream-langchain` | any async iterable or `ReadableStream`, encoded by you | `subscribe()` or `frames()` of `@iq-stream/iq-stream/client` |
 
 It ships ES modules only and has no dependency of its own.
 
 ```sh
-npm install @neuron-core/iq-stream @neuron-core/iq-stream-langchain @ai-sdk/langchain ai
+npm install @iq-stream/iq-stream @iq-stream/iq-stream-langchain @ai-sdk/langchain ai
 ```
 
 ## Backend: publish an agent's answer
@@ -21,8 +21,8 @@ npm install @neuron-core/iq-stream @neuron-core/iq-stream-langchain @ai-sdk/lang
 `agent` is a `createAgent` agent or any compiled graph. The function below is the body of the route that receives the user's message (`POST /chat`); answer the request with the ticket it returns, as JSON.
 
 ```ts
-import { IQClient } from '@neuron-core/iq-stream';
-import { publishUIMessages, UI_STREAM_OPTIONS } from '@neuron-core/iq-stream-langchain/ai-sdk';
+import { IQClient } from '@iq-stream/iq-stream';
+import { publishUIMessages, UI_STREAM_OPTIONS } from '@iq-stream/iq-stream-langchain/ai-sdk';
 import { toBaseMessages } from '@ai-sdk/langchain';
 import type { UIMessage } from 'ai';
 
@@ -58,7 +58,7 @@ What `publishUIMessages` does:
 
 ### `publishUIMessages(stream, publisher, options?)`
 
-`stream` is what `agent.stream()`, `graph.stream()` or `model.stream()` returns, or the promise of it: a promise that rejects is a run that failed before its first chunk, and closes the stream with `fail` like any other. `publisher` is the core's `Publisher`; `RecordingPublisher` of `@neuron-core/iq-stream/testing` fits too, for your own tests.
+`stream` is what `agent.stream()`, `graph.stream()` or `model.stream()` returns, or the promise of it: a promise that rejects is a run that failed before its first chunk, and closes the stream with `fail` like any other. `publisher` is the core's `Publisher`; `RecordingPublisher` of `@iq-stream/iq-stream/testing` fits too, for your own tests.
 
 | Option | |
 | --- | --- |
@@ -82,7 +82,7 @@ The page uses `useChat` with the transport from the core package. Nothing of thi
 
 ```tsx
 import { useChat } from '@ai-sdk/react';
-import { chatTransport } from '@neuron-core/iq-stream/ai-sdk';
+import { chatTransport } from '@iq-stream/iq-stream/ai-sdk';
 
 const transport = chatTransport({
   start: async ({ chatId: id, messages }) =>
@@ -109,7 +109,7 @@ Use the same major version of `ai` in the backend and in the page: the chunks ar
 For a front end built on `useStream` of `@langchain/react`. The framework marks `streamEvents` v3 as experimental.
 
 ```ts
-import { publishProtocolEvents } from '@neuron-core/iq-stream-langchain/protocol';
+import { publishProtocolEvents } from '@iq-stream/iq-stream-langchain/protocol';
 
 const run = agent.streamEvents(input, { version: 'v3' });
 const result = await publishProtocolEvents(run, publisher, {
@@ -127,7 +127,7 @@ The browser side of this format is not part of the core package: `useStream` nee
 `publishStream` is the loop the two functions above are built on.
 
 ```ts
-import { publishStream } from '@neuron-core/iq-stream-langchain';
+import { publishStream } from '@iq-stream/iq-stream-langchain';
 
 const stream = graph.stream(input, { streamMode: 'updates' });
 const result = await publishStream(stream, publisher, {
@@ -144,8 +144,8 @@ Options: `encode` (default: one frame, `JSON.stringify(chunk)`), `beforeClose`, 
 `uiMessageFrames()` is the frame-limit step alone, as a `TransformStream` from UI message chunks to frame strings. This handler returns the answer as the HTTP response and publishes the same chunks, which adds resume to an ordinary AI SDK endpoint and keeps a serverless invocation alive for as long as the run:
 
 ```ts
-import { publishStream } from '@neuron-core/iq-stream-langchain';
-import { uiMessageFrames } from '@neuron-core/iq-stream-langchain/ai-sdk';
+import { publishStream } from '@iq-stream/iq-stream-langchain';
+import { uiMessageFrames } from '@iq-stream/iq-stream-langchain/ai-sdk';
 import { toUIMessageStream } from '@ai-sdk/langchain';
 import { createUIMessageStreamResponse } from 'ai';
 
@@ -170,7 +170,7 @@ During a tool call the run emits nothing; the core's keepalive holds the request
 
 ## Requirements
 
-- `@neuron-core/iq-stream` 0.1 and what it requires: Node 20.19 or later, an IQ-Stream server 1.x.
+- `@iq-stream/iq-stream` 0.1 and what it requires: Node 20.19 or later, an IQ-Stream server 1.x.
 - For `/ai-sdk`: `@ai-sdk/langchain` 3 or later and `ai` 7 or later. For `/protocol`: `@langchain/langgraph` 1.7 or later, for its types only.
 - Tested on Node 22 with `langchain` 1.6.6, `@langchain/core` 1.4.1, `@langchain/langgraph` 1.7.4, `@ai-sdk/langchain` 3.0.172 and `ai` 7.0.172. Earlier versions and other runtimes were not run.
 

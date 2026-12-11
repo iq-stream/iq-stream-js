@@ -29,7 +29,7 @@ export function pack() {
 
 /** A directory with the packed package installed under node_modules, and the test applications. */
 export async function fixture(name) {
-  const dir = path.join(outRoot, name), installed = path.join(dir, 'node_modules/@neuron-core/iq-stream');
+  const dir = path.join(outRoot, name), installed = path.join(dir, 'node_modules/@iq-stream/iq-stream');
   await rm(dir, { recursive: true, force: true });
   await mkdir(outRoot, { recursive: true });
   await mkdir(installed, { recursive: true });

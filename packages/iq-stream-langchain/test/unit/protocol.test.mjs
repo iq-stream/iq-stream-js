@@ -1,7 +1,7 @@
 // publishProtocolEvents over streamEvents(..., { version: 'v3' }) of a real createAgent run.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { RecordingPublisher } from '@neuron-core/iq-stream/testing';
+import { RecordingPublisher } from '@iq-stream/iq-stream/testing';
 import { createMiddleware } from 'langchain';
 import { publishProtocolEvents } from '../../dist/protocol/index.js';
 import { ANSWER, buildAgent, failingTurns, happyTurns, input, sleep } from '../fakes/agent.mjs';

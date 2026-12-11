@@ -2,8 +2,8 @@
 // publisher or a callback does reaches the source.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { IQError } from '@neuron-core/iq-stream';
-import { RecordingPublisher } from '@neuron-core/iq-stream/testing';
+import { IQError } from '@iq-stream/iq-stream';
+import { RecordingPublisher } from '@iq-stream/iq-stream/testing';
 import { classifyAgUiEvent, classifyMastraChunk, classifyUIChunk, pipeToIQ } from '../../dist/index.js';
 
 const streamOf = (chunks) => new ReadableStream({

@@ -58,7 +58,7 @@ describe('Next.js', { skip: enabled ? false : 'set IQ_STREAM_TEST_NEXT=1 to run'
           const page = await browser.newPage();
           await page.goto(`http://127.0.0.1:${PORT}/misuse`);
           await page.waitForFunction(() => document.querySelector('#misuse')?.textContent !== 'waiting');
-          assert.match(await page.textContent('#misuse'), /@neuron-core\/iq-stream\/client/);
+          assert.match(await page.textContent('#misuse'), /@iq-stream\/iq-stream\/client/);
           await page.goto(`http://127.0.0.1:${PORT}/`);
           assert.equal(await page.textContent('#client'), `${MARKS.client} function`);
         } finally {

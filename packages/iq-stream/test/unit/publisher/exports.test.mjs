@@ -41,7 +41,7 @@ test('the two builds share their error classes and the client core', () => {
 });
 
 test('every export of the stub refuses when used, and says what to import', () => {
-  const message = /does not run in a browser\. Import "@neuron-core\/iq-stream\/client" in the page\./;
+  const message = /does not run in a browser\. Import "@iq-stream\/iq-stream\/client" in the page\./;
   assert.throws(() => new stub.IQClient(options), message);
   assert.throws(() => new stub.IQError('x'), message);
   assert.throws(() => new stub.FrameTooLarge(1, 2), message);
@@ -81,7 +81,7 @@ function inBrowser(run) {
 }
 
 test('the guard: the publisher refuses to be constructed where there is a window and a document', () => {
-  const message = /must not run in a browser\. Use "@neuron-core\/iq-stream\/client" in the page\./;
+  const message = /must not run in a browser\. Use "@iq-stream\/iq-stream\/client" in the page\./;
   for (const build of [nodeBuild, fetchBuild]) {
     assert.doesNotThrow(() => new build.IQClient(options));
     inBrowser(() => {

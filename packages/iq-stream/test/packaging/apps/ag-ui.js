@@ -1,2 +1,2 @@
-import { StreamAgent } from '@neuron-core/iq-stream/ag-ui';
+import { StreamAgent } from '@iq-stream/iq-stream/ag-ui';
 globalThis.__iq = { StreamAgent };

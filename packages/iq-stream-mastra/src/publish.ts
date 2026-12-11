@@ -1,6 +1,6 @@
 import { toAISdkStream } from '@mastra/ai-sdk';
 import { MastraAgentNetworkStream, WorkflowRunOutput } from '@mastra/core/stream';
-import type { Publisher } from '@neuron-core/iq-stream';
+import type { Publisher } from '@iq-stream/iq-stream';
 import { classifyUIChunk } from './classify.js';
 import { pipeToIQ, readerOf } from './pipe.js';
 import type { PipeOptions } from './pipe.js';

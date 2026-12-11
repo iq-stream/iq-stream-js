@@ -1,4 +1,4 @@
-import type { IQClient, PublishResult, Ticket } from '@neuron-core/iq-stream';
+import type { IQClient, PublishResult, Ticket } from '@iq-stream/iq-stream';
 
 /** The major of the `ai` package in the front end, which decides the shape of the chunks. */
 export type UIVersion = 'v5' | 'v6' | 'v7';

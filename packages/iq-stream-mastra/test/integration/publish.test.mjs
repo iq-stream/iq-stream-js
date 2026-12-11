@@ -2,8 +2,8 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { MockMemory } from '@mastra/core/memory';
-import { IQError } from '@neuron-core/iq-stream';
-import { subscribe } from '@neuron-core/iq-stream/testing';
+import { IQError } from '@iq-stream/iq-stream';
+import { subscribe } from '@iq-stream/iq-stream/testing';
 import { MastraAgent } from '@ag-ui/mastra';
 import { publishAgUi, publishToIQ } from '../../dist/index.js';
 import { ANSWER, QUESTION, weatherAgent } from '../support/agent.mjs';

@@ -1,6 +1,6 @@
-# @neuron-core/iq-stream
+# @iq-stream/iq-stream
 
-The JavaScript client of the [IQ-Stream server](https://github.com/neuron-core/iq-stream), which relays an agent's answer from a backend to browsers over Server-Sent Events. One package holds both sides:
+The JavaScript client of the [IQ-Stream server](https://github.com/iq-stream/iq-stream), which relays an agent's answer from a backend to browsers over Server-Sent Events. One package holds both sides:
 
 - a **publisher** for the backend, which sends an answer to the server over one held request and gives the browser a ticket to read it;
 - a **client** for the browser, which reads the stream with `EventSource` and tells a finished answer from a failed or a lost one;
@@ -9,13 +9,13 @@ The JavaScript client of the [IQ-Stream server](https://github.com/neuron-core/i
 It has no runtime dependency and ships ES modules only.
 
 ```sh
-npm install @neuron-core/iq-stream
+npm install @iq-stream/iq-stream
 ```
 
 ## Backend: publish an answer
 
 ```ts
-import { IQClient } from '@neuron-core/iq-stream';
+import { IQClient } from '@iq-stream/iq-stream';
 
 const iq = new IQClient({
   url: 'http://iq.internal:8080',            // how this backend reaches the server
@@ -82,7 +82,7 @@ Which close line: `end` when the answer finished, `fail` when it did not, a canc
 ## Browser: read a stream
 
 ```ts
-import { subscribe } from '@neuron-core/iq-stream/client';
+import { subscribe } from '@iq-stream/iq-stream/client';
 
 const ticket = await (await fetch('/chat', { method: 'POST', body })).json();
 
@@ -111,7 +111,7 @@ A subscription ends exactly once, with one outcome:
 `frames(url, { parse })` is the same subscription as a `ReadableStream`: it closes on `end` and errors with an `IQStreamError` otherwise, after the reader has taken the frames that came before.
 
 ```ts
-import { frames } from '@neuron-core/iq-stream/client';
+import { frames } from '@iq-stream/iq-stream/client';
 
 for await (const chunk of frames(ticket.url, { parse: JSON.parse })) render(chunk);
 ```
@@ -127,8 +127,8 @@ Three things to know:
 `EventSource` can only carry the token in the URL, where proxies log it, and cannot read why a subscription was refused. A source built on `fetch()` does both:
 
 ```ts
-import { subscribe } from '@neuron-core/iq-stream/client';
-import { fetchSource } from '@neuron-core/iq-stream/fetch';
+import { subscribe } from '@iq-stream/iq-stream/client';
+import { fetchSource } from '@iq-stream/iq-stream/fetch';
 
 subscribe(({ lastEventId, url }) => fetchSource(url ?? ticket.url, { lastEventId }), handlers, {
   retry: { attempts: 2, refresh },   // `refresh` as above: it returns a fresh subscribe URL
@@ -151,7 +151,7 @@ For a backend that publishes UI message chunks (the output of `toUIMessageStream
 
 ```tsx
 import { useChat } from '@ai-sdk/react';
-import { chatTransport } from '@neuron-core/iq-stream/ai-sdk';
+import { chatTransport } from '@iq-stream/iq-stream/ai-sdk';
 
 const transport = chatTransport({
   start: async ({ chatId, messages, trigger, messageId }) =>
@@ -174,7 +174,7 @@ const { messages, sendMessage, status } = useChat({ id: chatId, transport, resum
 For a backend that publishes AG-UI events:
 
 ```ts
-import { StreamAgent } from '@neuron-core/iq-stream/ag-ui';
+import { StreamAgent } from '@iq-stream/iq-stream/ag-ui';
 
 const agent = new StreamAgent({
   threadId,
@@ -195,8 +195,8 @@ Both bridges treat a failed or cancelled run the same way: the protocol's own ev
 Both read with `EventSource` unless `open` says otherwise. To keep the token out of the URL here too, give them an `open` that reads with the `fetch` source, at the cost described above:
 
 ```ts
-import { frames } from '@neuron-core/iq-stream/client';
-import { fetchSource } from '@neuron-core/iq-stream/fetch';
+import { frames } from '@iq-stream/iq-stream/client';
+import { fetchSource } from '@iq-stream/iq-stream/fetch';
 
 const open = (ticket: { url: string }, signal?: AbortSignal) =>
   frames(({ lastEventId, url }) => fetchSource(url ?? ticket.url, { lastEventId }), { parse: JSON.parse, signal });
@@ -211,8 +211,8 @@ The publisher is given your app secret and must never run in a page. The package
 
 | Import | In a server build | In a browser build |
 | --- | --- | --- |
-| `@neuron-core/iq-stream` | The publisher (`node:http` on Node, Bun and Deno; `fetch` on Workers and edge runtimes) | A stub with the same exports, which throws when used and names the right import |
-| `@neuron-core/iq-stream/client`, `/fetch`, `/ai-sdk`, `/ag-ui` | The client (for server-side rendering) | The client |
+| `@iq-stream/iq-stream` | The publisher (`node:http` on Node, Bun and Deno; `fetch` on Workers and edge runtimes) | A stub with the same exports, which throws when used and names the right import |
+| `@iq-stream/iq-stream/client`, `/fetch`, `/ai-sdk`, `/ag-ui` | The client (for server-side rendering) | The client |
 
 So a page that imports the publisher by mistake gets no publisher code and a clear error, and a file shared by server and client that imports it without using it in the page does no harm. The publisher also refuses to be constructed where there is a `document`, for a resolver that ignores the map. The repository's packaging tests build small applications with esbuild, Vite, webpack, Rollup and Next.js on every change and search the browser output for publisher code.
 
@@ -221,11 +221,11 @@ One consequence: backend code that uses the publisher cannot be tested under a D
 ## Testing your own code
 
 ```ts
-import { RecordingPublisher } from '@neuron-core/iq-stream/testing';          // Node only
-import { FakeEventSource } from '@neuron-core/iq-stream/client/testing';
+import { RecordingPublisher } from '@iq-stream/iq-stream/testing';          // Node only
+import { FakeEventSource } from '@iq-stream/iq-stream/client/testing';
 ```
 
-`RecordingPublisher` has the publisher's surface in memory: it validates frames as the real one does and records them (`frames`, `data`) with the close `outcome`. `FakeEventSource` is a source a test drives by hand (`open()`, `frame()`, `terminal()`, `error()`); pass it as `options.EventSource`. `@neuron-core/iq-stream/testing` also exports `startServer()` and `testServers()`, which start the server in Docker, and `subscribe()`, which reads a stream from Node up to its terminal event.
+`RecordingPublisher` has the publisher's surface in memory: it validates frames as the real one does and records them (`frames`, `data`) with the close `outcome`. `FakeEventSource` is a source a test drives by hand (`open()`, `frame()`, `terminal()`, `error()`); pass it as `options.EventSource`. `@iq-stream/iq-stream/testing` also exports `startServer()` and `testServers()`, which start the server in Docker, and `subscribe()`, which reads a stream from Node up to its terminal event.
 
 ## Requirements
 

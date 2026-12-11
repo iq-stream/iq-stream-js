@@ -7,7 +7,7 @@ import { IQError } from '../shared/errors.js';
 export function refuseBrowser(): void {
   if (typeof document !== 'undefined' && typeof window !== 'undefined') {
     throw new IQError(
-      '@neuron-core/iq-stream: the publisher is given your app secret and must not run in a browser. Use "@neuron-core/iq-stream/client" in the page.',
+      '@iq-stream/iq-stream: the publisher is given your app secret and must not run in a browser. Use "@iq-stream/iq-stream/client" in the page.',
     );
   }
 }

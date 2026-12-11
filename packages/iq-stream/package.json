@@ -1,15 +1,15 @@
 {
-  "name": "@neuron-core/iq-stream",
+  "name": "@iq-stream/iq-stream",
   "version": "0.1.3",
   "description": "Publisher and browser client for the IQ-Stream server: relay an agent's answer to browsers over Server-Sent Events",
   "type": "module",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/neuron-core/iq-stream-js.git",
+    "url": "git+https://github.com/iq-stream/iq-stream-js.git",
     "directory": "packages/iq-stream"
   },
-  "homepage": "https://github.com/neuron-core/iq-stream-js",
+  "homepage": "https://github.com/iq-stream/iq-stream-js",
   "sideEffects": false,
   "engines": {
     "node": ">=20.19"

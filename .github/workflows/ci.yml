@@ -17,7 +17,7 @@ concurrency:
 env:
   # The server the integration and browser tests run against. `npm run servers:start` starts it
   # twice: once with default settings, once with short timeouts.
-  IQ_STREAM_TEST_IMAGE: ghcr.io/neuron-core/iq-stream:1
+  IQ_STREAM_TEST_IMAGE: ghcr.io/iq-stream/iq-stream:1
 
 jobs:
   # Build, unit tests, and the packaging tests that keep the publisher out of browser bundles.

@@ -1,7 +1,7 @@
 // The frame limit: oversized deltas are split, oversized payloads are replaced by a marker.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { RecordingPublisher } from '@neuron-core/iq-stream/testing';
+import { RecordingPublisher } from '@iq-stream/iq-stream/testing';
 import { UI_STREAM_OPTIONS, publishUIMessages, uiMessageFrames } from '../../dist/ai-sdk/index.js';
 import { buildAgent, input, toolCall, words } from '../fakes/agent.mjs';
 

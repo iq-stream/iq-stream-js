@@ -6,7 +6,7 @@ import { MastraServer } from '@mastra/hono';
 import { Mastra } from '@mastra/core/mastra';
 import { MockMemory } from '@mastra/core/memory';
 import { InMemoryStore } from '@mastra/core/storage';
-import { IQClient } from '@neuron-core/iq-stream';
+import { IQClient } from '@iq-stream/iq-stream';
 import { Hono } from 'hono';
 import { classifyMastraChunk, iqChatRoute, pipeToIQ, publishChat, publishToIQ } from '../../dist/index.js';
 import { ANSWER, QUESTION, chatBody, makeAgent } from '../support/agent.mjs';

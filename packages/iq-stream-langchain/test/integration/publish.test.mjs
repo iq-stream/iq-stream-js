@@ -2,8 +2,8 @@
 // real IQClient. What a subscriber receives is read back with the testing kit's subscribe().
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
-import { IQClient } from '@neuron-core/iq-stream';
-import { subscribe, testServers } from '@neuron-core/iq-stream/testing';
+import { IQClient } from '@iq-stream/iq-stream';
+import { subscribe, testServers } from '@iq-stream/iq-stream/testing';
 import { UI_STREAM_OPTIONS, publishUIMessages } from '../../dist/ai-sdk/index.js';
 import { publishProtocolEvents } from '../../dist/protocol/index.js';
 import { ANSWER, buildAgent, failingTurns, happyTurns, input, sleep, toolCall, words } from '../fakes/agent.mjs';

@@ -1,5 +1,5 @@
-import { FrameTooLarge } from '@neuron-core/iq-stream';
-import type { Publisher, PublishResult } from '@neuron-core/iq-stream';
+import { FrameTooLarge } from '@iq-stream/iq-stream';
+import type { Publisher, PublishResult } from '@iq-stream/iq-stream';
 import type { ChunkKind, ChunkSource, Oversize, RunPublishResult } from './types.js';
 
 export interface PipeOptions<T> {

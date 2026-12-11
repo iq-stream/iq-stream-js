@@ -1,19 +1,19 @@
-# @neuron-core/iq-stream-mastra
+# @iq-stream/iq-stream-mastra
 
-Publishes the answer of a [Mastra](https://mastra.ai) agent to browsers through an [IQ-Stream server](https://github.com/neuron-core/iq-stream). The backend holds one outbound request per answer; the browsers read the answer from the server, which also replays it to a tab that reloads or arrives late.
+Publishes the answer of a [Mastra](https://mastra.ai) agent to browsers through an [IQ-Stream server](https://github.com/iq-stream/iq-stream). The backend holds one outbound request per answer; the browsers read the answer from the server, which also replays it to a tab that reloads or arrives late.
 
-It is a thin layer over two packages that do the work: [`@neuron-core/iq-stream`](https://github.com/neuron-core/iq-stream-js/tree/main/packages/iq-stream), which talks to the server, and `@mastra/ai-sdk`, which turns a Mastra run into the Vercel AI SDK's UI message chunks. So the front end is the AI SDK's `useChat`, unchanged, with the transport from `@neuron-core/iq-stream/ai-sdk`.
+It is a thin layer over two packages that do the work: [`@iq-stream/iq-stream`](https://github.com/iq-stream/iq-stream-js/tree/main/packages/iq-stream), which talks to the server, and `@mastra/ai-sdk`, which turns a Mastra run into the Vercel AI SDK's UI message chunks. So the front end is the AI SDK's `useChat`, unchanged, with the transport from `@iq-stream/iq-stream/ai-sdk`.
 
 ```sh
-npm install @neuron-core/iq-stream @neuron-core/iq-stream-mastra @mastra/ai-sdk
+npm install @iq-stream/iq-stream @iq-stream/iq-stream-mastra @mastra/ai-sdk
 ```
 
 ## On Mastra's server: `iqChatRoute`
 
 ```ts
 import { Mastra } from '@mastra/core/mastra';
-import { IQClient } from '@neuron-core/iq-stream';
-import { iqChatRoute } from '@neuron-core/iq-stream-mastra';
+import { IQClient } from '@iq-stream/iq-stream';
+import { iqChatRoute } from '@iq-stream/iq-stream-mastra';
 import { weatherAgent } from './agents/weather';
 
 const iq = new IQClient();   // IQ_STREAM_URL, IQ_STREAM_PUBLIC_URL, IQ_STREAM_APP_KEY, IQ_STREAM_APP_SECRET
@@ -49,7 +49,7 @@ As with Mastra's own `chatRoute`, the other fields of the request body reach the
 ```tsx
 import { useChat } from '@ai-sdk/react';
 import { lastAssistantMessageIsCompleteWithApprovalResponses } from 'ai';
-import { chatTransport } from '@neuron-core/iq-stream/ai-sdk';
+import { chatTransport } from '@iq-stream/iq-stream/ai-sdk';
 
 const route = '/iq/chat/weatherAgent';
 const json = { 'Content-Type': 'application/json' };
@@ -75,14 +75,14 @@ const { messages, sendMessage, stop, status, error, addToolApprovalResponse } = 
 
 Send the body as `useChat` gives it: `handleChatStream` of `@mastra/ai-sdk` reads `id`, `messages`, `trigger` and `messageId` from it. The `id` is what the reconnect route finds the run by.
 
-This package ships no browser code. The transport, and what it does with a failed, a cancelled or a lost stream, are described in the [core's README](https://github.com/neuron-core/iq-stream-js/tree/main/packages/iq-stream#bridges).
+This package ships no browser code. The transport, and what it does with a failed, a cancelled or a lost stream, are described in the [core's README](https://github.com/iq-stream/iq-stream-js/tree/main/packages/iq-stream#bridges).
 
 ## Without Mastra's server: `publishChat`
 
 The same in a route handler of Next.js, or of anything else:
 
 ```ts
-import { publishChat } from '@neuron-core/iq-stream-mastra';
+import { publishChat } from '@iq-stream/iq-stream-mastra';
 
 export async function POST(request: Request): Promise<Response> {
   const run = await publishChat({ iq, mastra, agentId: 'weatherAgent', params: await request.json(), version: 'v6', waitUntil });
@@ -97,7 +97,7 @@ On a serverless platform pass its `waitUntil` (for instance from `@vercel/functi
 ## A run you started yourself: `publishToIQ`
 
 ```ts
-import { publishToIQ } from '@neuron-core/iq-stream-mastra';
+import { publishToIQ } from '@iq-stream/iq-stream-mastra';
 
 const output = await weatherAgent.stream(question, { memory: { thread: 'thread-1', resource: 'user-1' } });
 const run = await publishToIQ(output, { iq, version: 'v6' });   // resolves once the ticket exists
@@ -119,20 +119,20 @@ For a front end that speaks AG-UI, with the events of `@ag-ui/mastra` (an option
 
 ```ts
 import { MastraAgent } from '@ag-ui/mastra';
-import { publishAgUi } from '@neuron-core/iq-stream-mastra';
+import { publishAgUi } from '@iq-stream/iq-stream-mastra';
 
 const agent = new MastraAgent({ agentId: 'weatherAgent', agent: weatherAgent, resourceId: 'user-1' });
 const run = await publishAgUi(agent.run(input), { iq });
 ```
 
-Each event is one frame. `RUN_ERROR` closes the stream with `fail`. `run.abort()` unsubscribes, which is how that bridge cancels its run, and ends the stream with a `RUN_ERROR` whose code is `abort`, as an `HttpAgent` ends an aborted run. The page reads it with `StreamAgent` from `@neuron-core/iq-stream/ag-ui`.
+Each event is one frame. `RUN_ERROR` closes the stream with `fail`. `run.abort()` unsubscribes, which is how that bridge cancels its run, and ends the stream with a `RUN_ERROR` whose code is `abort`, as an `HttpAgent` ends an aborted run. The page reads it with `StreamAgent` from `@iq-stream/iq-stream/ag-ui`.
 
 ## The loop itself: `pipeToIQ`
 
 All of the above is one function over a publisher of the core. Use it for a stream of your own:
 
 ```ts
-import { classifyMastraChunk, pipeToIQ } from '@neuron-core/iq-stream-mastra';
+import { classifyMastraChunk, pipeToIQ } from '@iq-stream/iq-stream-mastra';
 
 const output = await weatherAgent.stream(question);
 const ticket = await iq.ticket();
@@ -190,7 +190,7 @@ Every publish function and the route take these:
 
 - `@mastra/core` 1.83 or later and `@mastra/ai-sdk` 1.12 or later, of the 1.x line. The tests run on exactly these versions, with `@ag-ui/mastra` 2.0.2 and `ai` 7.
 - Node 22.13 or later, which is what Mastra requires.
-- `@neuron-core/iq-stream` 0.1 and an IQ-Stream server 1.x.
+- `@iq-stream/iq-stream` 0.1 and an IQ-Stream server 1.x.
 - ES modules only.
 
 Not covered by tests: durable and evented agents, agent networks, sub-agent delegation, serverless and edge runtimes, and a shared `serverCache`.

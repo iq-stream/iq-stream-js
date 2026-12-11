@@ -29,7 +29,7 @@ const env = (name: string): string | undefined =>
 
 function number(name: string, value: number | undefined, fallback: number, min = 0): number {
   if (value === undefined) return fallback;
-  if (typeof value !== 'number' || !Number.isFinite(value) || value < min) throw new IQError(`@neuron-core/iq-stream: invalid option ${name}.`);
+  if (typeof value !== 'number' || !Number.isFinite(value) || value < min) throw new IQError(`@iq-stream/iq-stream: invalid option ${name}.`);
   return value;
 }
 
@@ -62,21 +62,21 @@ export class IQClientCore {
     refuseBrowser();
     const url = (options.url ?? env('IQ_STREAM_URL') ?? '').replace(/\/+$/, '');
     if (!/^https?:\/\/[^/]/.test(url) || !URL.canParse(url)) {
-      throw new IQError('@neuron-core/iq-stream: set url (or IQ_STREAM_URL) to http(s)://host[:port].');
+      throw new IQError('@iq-stream/iq-stream: set url (or IQ_STREAM_URL) to http(s)://host[:port].');
     }
     const appKey = options.appKey ?? env('IQ_STREAM_APP_KEY') ?? '';
     if (!/^[!-~]{1,256}$/.test(appKey)) {
-      throw new IQError('@neuron-core/iq-stream: set appKey (or IQ_STREAM_APP_KEY): 1 to 256 printable ASCII characters without spaces.');
+      throw new IQError('@iq-stream/iq-stream: set appKey (or IQ_STREAM_APP_KEY): 1 to 256 printable ASCII characters without spaces.');
     }
     const secret = options.appSecret ?? env('IQ_STREAM_APP_SECRET') ?? '';
     if (new TextEncoder().encode(secret).length < 32) {
-      throw new IQError('@neuron-core/iq-stream: set appSecret (or IQ_STREAM_APP_SECRET): at least 32 bytes.');
+      throw new IQError('@iq-stream/iq-stream: set appSecret (or IQ_STREAM_APP_SECRET): at least 32 bytes.');
     }
     if (options.onError !== undefined && options.onError !== 'report' && options.onError !== 'raise') {
-      throw new IQError('@neuron-core/iq-stream: invalid option onError.');
+      throw new IQError('@iq-stream/iq-stream: invalid option onError.');
     }
     if (options.mode !== undefined && options.mode !== 'stream' && options.mode !== 'batch') {
-      throw new IQError('@neuron-core/iq-stream: invalid option mode.');
+      throw new IQError('@iq-stream/iq-stream: invalid option mode.');
     }
 
     this.url = url;
@@ -121,7 +121,7 @@ export class IQClientCore {
 
   /** `token()` without a promise, on the Node build. */
   tokenSync(scope: Scope, streamId: string, ttl: number = DEFAULT_MAX_TOKEN_TTL): string {
-    if (!this.#hmacSync) throw new IQError('@neuron-core/iq-stream: tokenSync() exists in the Node build only. Use token().');
+    if (!this.#hmacSync) throw new IQError('@iq-stream/iq-stream: tokenSync() exists in the Node build only. Use token().');
     const body = claims(this.appKey, checkStreamId(streamId), this.#expiry(ttl));
     return `${body}.${this.#hmacSync(this.#secret, `${checkScope(scope)}.${body}`)}`;
   }
@@ -133,7 +133,7 @@ export class IQClientCore {
 
   /** What a browser needs to subscribe. Without a stream id, a new one is made. */
   async ticket(streamId: string = this.newStreamId(), ttl: number = DEFAULT_MAX_TOKEN_TTL): Promise<Ticket> {
-    if (!/^https?:\/\//.test(this.publicUrl)) throw new IQError('@neuron-core/iq-stream: set publicUrl (or IQ_STREAM_PUBLIC_URL) to the address browsers use.');
+    if (!/^https?:\/\//.test(this.publicUrl)) throw new IQError('@iq-stream/iq-stream: set publicUrl (or IQ_STREAM_PUBLIC_URL) to the address browsers use.');
     const expiresAt = this.#expiry(ttl);
     const token = await sign(await this.#secretKey(), 'sub', claims(this.appKey, checkStreamId(streamId), expiresAt));
     return { streamId, token, url: `${this.publicUrl}/${streamId}?token=${token}`, expiresAt };
