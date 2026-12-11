@@ -15,4 +15,10 @@ const subscription = subscribe('http://127.0.0.1:8080/x', { onFrame(frame) { fra
 const stream: ReadableStream<{ a: number }> = frames('http://127.0.0.1:8080/x', { parse: (data) => JSON.parse(data) as { a: number } });
 const transport = chatTransport({ start: async () => ({ url: 'http://127.0.0.1:8080/x' }) });
 
-export { FrameTooLarge, IQStreamError, FakeEventSource, StreamAgent, fetchSource, sent, result, subscription, stream, transport };
+// The README's `open` for a bridge that keeps the token out of the URL.
+const open = (ticket: { url: string }, signal?: AbortSignal) =>
+  frames(({ lastEventId, url }) => fetchSource(url ?? ticket.url, { lastEventId }), { parse: JSON.parse, signal });
+const viaFetch = chatTransport({ start: async () => ({ url: 'http://127.0.0.1:8080/x' }), open });
+const agent = new StreamAgent({ start: async () => ({ url: 'http://127.0.0.1:8080/x' }), open });
+
+export { FrameTooLarge, IQStreamError, FakeEventSource, StreamAgent, fetchSource, sent, result, subscription, stream, transport, viaFetch, agent };

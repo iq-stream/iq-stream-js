@@ -120,6 +120,23 @@ test('the request: Accept, the token in the Authorization header, the id to resu
   assert.deepEqual(bare.calls[0].headers, { Accept: 'text/event-stream' });
 });
 
+test('a token in the URL moves to the Authorization header, and the request goes to the address without it', async () => {
+  for (const [url, options, address, authorization] of [
+    [`${URL_}?token=in-url`, {}, URL_, 'Bearer in-url'],
+    [new URL(`${URL_}?token=in-url`), {}, URL_, 'Bearer in-url'],
+    [`${URL_}?a=1&token=in-url&b=2`, {}, `${URL_}?a=1&b=2`, 'Bearer in-url'],
+    [`${URL_}?token=in-url`, { token: 'option' }, URL_, 'Bearer option'],   // as on the server, where the header wins
+    [`${URL_}?a=b%20c&flag`, { token: 'option' }, `${URL_}?a=b%20c&flag`, 'Bearer option'],   // nothing to take out: the query is not rewritten
+  ]) {
+    const { fetch, calls } = fakeFetch(stream(['retry: 5\n\n'], { end: true }), stream([DONE]));
+    const source = fetchSource(url, { fetch, ...options });
+    await new Promise((resolve) => source.addEventListener('done', resolve));
+    source.close();
+    // The reconnect too.
+    assert.deepEqual(calls.map((call) => [call.url, call.headers.Authorization]), [[address, authorization], [address, authorization]]);
+  }
+});
+
 for (const [status, code] of [[401, 'invalid_token'], [403, 'invalid_token'], [429, 'too_many_subscribers'], [204, undefined]]) {
   test(`a ${status} closes the source and the error event carries the status${code ? ' and the code' : ''}`, async () => {
     const { fetch, calls } = fakeFetch(refusal(status, code));
@@ -230,6 +247,27 @@ test('with subscribe: a 401 is a refusal with its status, and is not retried', a
   assert.deepEqual(await sub.done, { type: 'refused', status: 401, code: 'invalid_token' });
   await sleep(30);
   assert.equal(calls.length, 1);
+});
+
+test('with subscribe, header mode: a token that expires mid-stream is renewed through retry.refresh, and no URL carries a token', async () => {
+  // The server: `old` streams frames 1 and 2, then the connection drops and `old` has expired. Only `fresh` is taken after that.
+  const calls = [];
+  const fetch = async (url, init) => {
+    calls.push([String(url), init.headers.Authorization, init.headers['Last-Event-ID']]);
+    const token = init.headers.Authorization?.slice('Bearer '.length) ?? new URL(url).searchParams.get('token');
+    if (calls.length === 1 && token === 'old') return stream(['retry: 5\n\nid: 1\ndata: a\n\nid: 2\ndata: b\n\n'], { end: true });
+    if (token !== 'fresh') return refusal(401, 'invalid_token');
+    return stream(['id: 3\ndata: c\n\nevent: iq:end\ndata: {"lastEventId":3}\n\n']);
+  };
+  const ticket = { streamId: 'stream-0123456789abcdef', token: 'old', url: `${URL_}?token=old` };
+  const frames = [];
+  // As the README shows it: the ticket's URL, then the one that refresh returned.
+  const sub = subscribe(({ lastEventId, url }) => fetchSource(url ?? ticket.url, { fetch, lastEventId }), { onFrame: (frame) => frames.push(frame.data) },
+    { retry: { attempts: 1, delayMs: 5, refresh: async () => `${URL_}?token=fresh` } });
+  const outcome = await sub.done;
+  assert.deepEqual(calls, [[URL_, 'Bearer old', undefined], [URL_, 'Bearer old', '2'], [URL_, 'Bearer fresh', '2']]);
+  assert.deepEqual(outcome, { type: 'end', lastEventId: 3 });
+  assert.deepEqual(frames, ['a', 'b', 'c']);
 });
 
 test('with subscribe: a refusal that may pass is retried, and the new source resumes after the last frame', async () => {

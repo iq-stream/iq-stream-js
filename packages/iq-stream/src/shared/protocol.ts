@@ -28,7 +28,7 @@ export interface Ticket {
   streamId: string;
   /** The `sub` token. */
   token: string;
-  /** The subscribe URL with the token in its query: ready for `new EventSource(url)`. */
+  /** The subscribe URL with the token in its query: ready for `new EventSource(url)`, and for `fetchSource(url)`, which sends the token in a header. */
   url: string;
   /** Unix seconds at which the token expires. */
   expiresAt: number;

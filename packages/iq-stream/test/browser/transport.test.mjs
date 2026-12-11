@@ -53,9 +53,9 @@ const run = (job) => env.page.evaluate(async (job) => {
     return result({ outcome: await sub.done });
   }
 
-  const viaFetch = job.fetch && ((resume) => {
+  const viaFetch = job.fetch && ((resume) => {             // as the README shows it: the subscribe URL, or the one refresh returned
     notes.push(`source opened${resume.lastEventId ? ` after ${resume.lastEventId}` : ''}`);
-    return job.fetch === 'header' ? fetchSource(ticket.bare, { token: ticket.token, lastEventId: resume.lastEventId }) : fetchSource(target, { lastEventId: resume.lastEventId });
+    return fetchSource(resume.url ?? target, { lastEventId: resume.lastEventId });
   });
   const sub = subscribe(viaFetch || target, {
     onFrame(frame) {
@@ -73,7 +73,14 @@ const run = (job) => env.page.evaluate(async (job) => {
     },
   });
   const opened = await sub.opened.then(() => 'opened', (error) => `${error.name} kind=${error.kind}`);
-  return result({ outcome: await sub.done, opened, lastEventId: sub.lastEventId });
+  const outcome = await sub.done;
+  let cached;
+  if (job.cached) {                                // what the browser's cache holds for the stream: nothing sends it to the server
+    const address = new URL(target), token = address.searchParams.get('token');
+    address.search = '';
+    cached = await (await fetch(address, { cache: 'force-cache', headers: { Authorization: `Bearer ${token}` } })).text();
+  }
+  return result({ outcome, opened, lastEventId: sub.lastEventId, cached });
 }, job);
 
 test('B1 six frames, then the publisher closes with end', { timeout: 30_000 }, async () => {
@@ -152,7 +159,7 @@ test('B11 the token expires before a cut: the reconnect is refused, retry.refres
 });
 
 test('F1 fetch source: the status and the code of a refusal are readable', { timeout: 30_000 }, async () => {
-  const { frames, outcome, opened } = await run({ publish: '/api/publish?n=3&interval=60', badToken: true, fetch: 'query' });
+  const { frames, outcome, opened } = await run({ publish: '/api/publish?n=3&interval=60', badToken: true, fetch: true });
   assert.deepEqual(frames, []);
   assert.equal(outcome.type, 'refused');
   assert.equal(outcome.status, 401);
@@ -160,11 +167,11 @@ test('F1 fetch source: the status and the code of a refusal are readable', { tim
   assert.equal(opened, 'IQStreamError kind=refused');
 });
 
-test('F2 fetch source: the token in the Authorization header, none in the URL', { timeout: 30_000 }, async () => {
+test('F2 fetch source: the token of the subscribe URL goes in the Authorization header, none in the URL', { timeout: 30_000 }, async () => {
   const requests = [];
   const record = (request) => { if (request.method() === 'GET' && !request.url().startsWith(env.backend.origin)) requests.push(request); };
   env.page.on('request', record);
-  const { frames, outcome, opened } = await run({ publish: '/api/publish?n=4&interval=60', fetch: 'header' });
+  const { frames, outcome, opened } = await run({ publish: '/api/publish?n=4&interval=60', fetch: true });
   env.page.off('request', record);
   assert.deepEqual(frames, letters(4));
   assert.deepEqual(outcome, { type: 'end', lastEventId: 4 });
@@ -174,23 +181,60 @@ test('F2 fetch source: the token in the Authorization header, none in the URL', 
   assert.match(requests[0].headers().authorization, /^Bearer /);
 });
 
-test('F3 fetch source: connections cut after frame 4 of 12, resumed with the Last-Event-ID header', { timeout: 30_000 }, async () => {
+test('F3 fetch source: connections cut after frame 4 of 12, resumed with the Last-Event-ID header, one preflight for the stream', { timeout: 30_000 }, async () => {
   const resumed = [];
   const record = (request) => { if (request.method() === 'GET' && request.headers()['last-event-id']) resumed.push(request.headers()['last-event-id']); };
   env.page.on('request', record);
-  const { frames, outcome, notes } = await run({ publish: '/api/publish?n=12&interval=200&server=short', dropAfter: 4, fetch: 'header' });
+  // Playwright does not report preflights; the DevTools protocol does.
+  let preflights = 0;
+  const devtools = await env.page.context().newCDPSession(env.page);
+  devtools.on('Network.requestWillBeSent', ({ request }) => { if (request.method === 'OPTIONS') preflights++; });
+  await devtools.send('Network.enable');
+  const { frames, outcome, notes } = await run({ publish: '/api/publish?n=12&interval=200&server=short', dropAfter: 4, fetch: true });
   env.page.off('request', record);
+  await devtools.detach();
   assert.deepEqual(frames, letters(12));
   assert.deepEqual(outcome, { type: 'end', lastEventId: 12 });
   assert.deepEqual(notes, ['source opened', 'dropped the connections']);   // one source: it resumed by itself
   assert.equal(resumed.length, 1);
   assert.ok(Number(resumed[0]) >= 4, `resumed after ${resumed[0]}`);
+  assert.equal(preflights, 1);   // what the README says header mode costs across origins: none for the reconnect
 });
 
 test('F4 fetch source: a named frame needs no list of events', { timeout: 30_000 }, async () => {
-  const { frames, outcome } = await run({ publish: '/api/publish?named=1', withNames: true, fetch: 'query' });
+  const { frames, outcome } = await run({ publish: '/api/publish?named=1', withNames: true, fetch: true });
   assert.deepEqual(frames, ['message:plain', 'token:named']);
   assert.deepEqual(outcome, { type: 'end', lastEventId: 2 });
+});
+
+test('F5 fetch source: the token expires before a cut, retry.refresh reopens after the last frame, no token in any URL', { timeout: 30_000 }, async () => {
+  const requests = [];
+  const record = (request) => { if (request.method() === 'GET' && !request.url().startsWith(env.backend.origin)) requests.push(request); };
+  env.page.on('request', record);
+  const { frames, outcome, notes } = await run({
+    publish: '/api/publish?n=14&interval=400&server=short', server: 'short', ticketTtl: 2, dropAfter: 6, retry: { attempts: 2, delayMs: 200 }, fetch: true,
+  });
+  env.page.off('request', record);
+  assert.deepEqual(frames, letters(14));
+  assert.deepEqual(outcome, { type: 'end', lastEventId: 14 });
+  assert.deepEqual(notes.slice(0, 3), ['source opened', 'dropped the connections', 'refresh']);
+  assert.match(notes[3], /^source opened after \d+$/);
+  assert.equal(notes.length, 4);
+  assert.deepEqual(requests.map((request) => new URL(request.url()).search), requests.map(() => ''));
+  // The first token, its refused reconnect, then the new token from after the last frame.
+  const tokens = requests.map((request) => request.headers().authorization);
+  assert.equal(tokens.length, 3);
+  assert.deepEqual([tokens[1] === tokens[0], tokens[2] === tokens[0]], [true, false]);
+  assert.ok(Number(requests[2].headers()['last-event-id']) >= 6, `reopened after ${requests[2].headers()['last-event-id']}`);
+});
+
+test('F6 fetch source: the browser keeps no copy of the answer', { timeout: 30_000 }, async () => {
+  const { frames, outcome, cached } = await run({ publish: '/api/publish?n=4&interval=60', fetch: true, cached: true });
+  assert.deepEqual(frames, letters(4));
+  assert.deepEqual(outcome, { type: 'end', lastEventId: 4 });
+  // Asked for its copy, the browser has none and goes to the server, where the stream is over.
+  assert.doesNotMatch(cached, /data: f\d/);
+  assert.match(cached, /event: iq:gone/);
 });
 
 test('the second order: subscribe, await opened, then start the run', { timeout: 30_000 }, async () => {

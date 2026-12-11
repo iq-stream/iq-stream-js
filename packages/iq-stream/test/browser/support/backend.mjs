@@ -142,8 +142,7 @@ export async function startBackend({ bundles } = {}) {
   /** What the page needs to subscribe: through the proxy, so that a test can cut the connection. */
   const ticket = (streamId, server = 'default', ttl = 600) => {
     const token = mint('sub', streamId, ttl);
-    const bare = `http://127.0.0.1:${proxies[server].port}/${streamId}`;
-    return { streamId, token, url: `${bare}?token=${token}`, bare };
+    return { streamId, token, url: `http://127.0.0.1:${proxies[server].port}/${streamId}?token=${token}` };
   };
   const drop = () => {
     const count = sockets.size;

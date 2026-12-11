@@ -5,7 +5,7 @@
 import type { EventSourceLike, SourceEvent } from '../client/index.js';
 
 export interface FetchSourceOptions {
-  /** The `sub` token, sent as `Authorization: Bearer`. Leave it out when the URL carries it. */
+  /** The `sub` token, sent as `Authorization: Bearer`. Without it, the one in the URL's query is sent that way. */
   token?: string;
   /** Resume after this id. */
   lastEventId?: string;
@@ -19,12 +19,17 @@ export interface FetchSourceOptions {
 const CONNECTING = 0, OPEN = 1, CLOSED = 2;
 
 /**
- * Opens the stream at `url`. The source resumes by itself after a dropped connection, with the
- * `Last-Event-ID` header, and reports a refusal as an `error` event that carries `status` and `error`.
+ * Opens the stream at `url`, which may be a ticket's subscribe URL: a token in its query is taken out and
+ * sent in the header, so no request carries one in its address. The source resumes by itself after a
+ * dropped connection, with the `Last-Event-ID` header, and reports a refusal as an `error` event that
+ * carries `status` and `error`.
  */
 export function fetchSource(url: string | URL, options: FetchSourceOptions = {}): EventSourceLike {
-  const { token, unavailable = {}, maxLineLength = 1_048_576 } = options;
+  const { unavailable = {}, maxLineLength = 1_048_576 } = options;
   const fetcher = options.fetch ?? globalThis.fetch;
+  const address = new URL(url, globalThis.location?.href);
+  const token = options.token ?? address.searchParams.get('token') ?? undefined;
+  if (address.searchParams.has('token')) address.searchParams.delete('token');   // a query without one stays as it was written
   const listeners = new Map<string, Array<(event: SourceEvent) => void>>();
   let state = CONNECTING;
   let lastId = options.lastEventId;
@@ -56,9 +61,10 @@ export function fetchSource(url: string | URL, options: FetchSourceOptions = {})
     abort = new AbortController();
     let response: Response;
     try {
-      response = await fetcher(url, {
+      // No `cache: 'no-store'`: a browser would ask for a preflight before every reconnect. The server's own
+      // `Cache-Control: no-store` is what keeps the answer out of the browser's cache.
+      response = await fetcher(address.href, {
         signal: abort.signal,
-        cache: 'no-store',
         headers: {
           Accept: 'text/event-stream',
           ...(token === undefined ? {} : { Authorization: `Bearer ${token}` }),

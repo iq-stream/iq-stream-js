@@ -124,17 +124,22 @@ Three things to know:
 
 ### Without a token in the URL
 
-`EventSource` can only carry the token in the URL and cannot read why a subscription was refused. A source built on `fetch()` does both:
+`EventSource` can only carry the token in the URL, where proxies log it, and cannot read why a subscription was refused. A source built on `fetch()` does both:
 
 ```ts
 import { subscribe } from '@neuron-core/iq-stream/client';
 import { fetchSource } from '@neuron-core/iq-stream/fetch';
 
-const bare = `${iqUrl}/${ticket.streamId}`;
-subscribe(({ lastEventId }) => fetchSource(bare, { token: ticket.token, lastEventId }), handlers);
+subscribe(({ lastEventId, url }) => fetchSource(url ?? ticket.url, { lastEventId }), handlers, {
+  retry: { attempts: 2, refresh },   // `refresh` as above: it returns a fresh subscribe URL
+});
 ```
 
-It resumes with the `Last-Event-ID` header, reports a refusal's status and error code in the outcome, retries a `503` by itself, and delivers every event name without `events`.
+`fetchSource` takes the token out of the URL it is given and sends it as `Authorization: Bearer`, so the ticket's `url` is all it needs and no request carries a token in its address. `url` is what `refresh` returned, when a refusal made the client reopen: pass it on as shown, or a token that expired mid-stream is sent again. A `token` option is sent in place of the URL's.
+
+The source resumes with the `Last-Event-ID` header, reports a refusal's status and error code in the outcome, retries a `503` by itself, and delivers every event name without `events`.
+
+What it costs: a page on another origin than the server pays one more round trip before the first frame of each stream, the browser's preflight `OPTIONS` request. A page that reaches the server on its own origin pays nothing.
 
 ## Bridges
 
@@ -186,6 +191,19 @@ await agent.runAgent();
 `agent.abortRun()` ends the run as `HttpAgent` does, with a `RUN_ERROR` whose code is `abort`, and calls `stop` so that your backend cancels it. An abort that comes while `start` is still waiting calls `stop` as soon as the ticket arrives.
 
 Both bridges treat a failed or cancelled run the same way: the protocol's own event (`error`, `abort`, `RUN_ERROR`) already told the SDK, so the `iq:fail` that follows is not reported a second time.
+
+Both read with `EventSource` unless `open` says otherwise. To keep the token out of the URL here too, give them an `open` that reads with the `fetch` source, at the cost described above:
+
+```ts
+import { frames } from '@neuron-core/iq-stream/client';
+import { fetchSource } from '@neuron-core/iq-stream/fetch';
+
+const open = (ticket: { url: string }, signal?: AbortSignal) =>
+  frames(({ lastEventId, url }) => fetchSource(url ?? ticket.url, { lastEventId }), { parse: JSON.parse, signal });
+
+const transport = chatTransport({ start, resume, stop, open });
+const agent = new StreamAgent({ threadId, start, stop, open });
+```
 
 ## One package, two sides
 
