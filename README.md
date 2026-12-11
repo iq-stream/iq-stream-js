@@ -28,6 +28,18 @@ The adapters are thin layers over the core's publisher. They list `@iq-stream/iq
 
 **In the browser**, always use `@iq-stream/iq-stream`. Its client reads any stream, and its bridges plug the stream into `useChat` of the Vercel AI SDK or into AG-UI front ends such as CopilotKit. The adapters ship no browser code.
 
+## Skills for coding agents
+
+Each package has a skill that teaches a coding agent how to connect it to your application: configure the client, hand the browser its ticket, publish the agent's run and read it in the page.
+
+| Skill | For |
+| --- | --- |
+| [iq-stream-integration](skills/iq-stream-integration/SKILL.md) | `@iq-stream/iq-stream`, with any agent framework or your own code |
+| [iq-stream-langchain-integration](skills/iq-stream-langchain-integration/SKILL.md) | `@iq-stream/iq-stream-langchain` |
+| [iq-stream-mastra-integration](skills/iq-stream-mastra-integration/SKILL.md) | `@iq-stream/iq-stream-mastra` |
+
+Copy the folder of a skill into your agent's skills directory (`.claude/skills/` for Claude Code). The adapter skills build on the core one, so copy it too.
+
 ## Requirements
 
 - Node 20.19 or later. The Mastra adapter needs Node 22.13 or later, as Mastra itself does.
