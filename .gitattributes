@@ -1,0 +1,5 @@
+# Text files use LF line endings, in the repository and in every checkout, whatever the platform,
+# editor or Git setting. npm copies the line endings of package.json into package-lock.json, so a
+# package.json with CRLF would make every install rewrite the lockfile. Git detects binary files and
+# leaves them as they are.
+* text=auto eol=lf
