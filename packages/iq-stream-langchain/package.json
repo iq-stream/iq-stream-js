@@ -66,13 +66,13 @@
     "provenance": true
   },
   "devDependencies": {
-    "@ai-sdk/langchain": "3.0.191",
-    "@ai-sdk/react": "4.0.196",
+    "@ai-sdk/langchain": "3.0.212",
+    "@ai-sdk/react": "4.0.217",
     "@langchain/core": "1.5.2",
     "@langchain/langgraph": "1.7.7",
     "@iq-stream/iq-stream": "^0.1.0",
     "@types/node": "26.6.11",
-    "ai": "7.1.1",
+    "ai": "7.1.21",
     "esbuild": "0.28.2",
     "langchain": "1.6.10",
     "playwright": "1.65.0",
