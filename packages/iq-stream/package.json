@@ -86,8 +86,8 @@
     "provenance": true
   },
   "devDependencies": {
-    "@ag-ui/client": "1.0.5",
-    "@ag-ui/core": "1.0.5",
+    "@ag-ui/client": "1.0.8",
+    "@ag-ui/core": "1.0.8",
     "@ai-sdk/react": "4.0.196",
     "@arethetypeswrong/cli": "0.18.5",
     "@neuron-core/streaming": "0.3.0",
